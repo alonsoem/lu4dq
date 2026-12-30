@@ -18,7 +18,6 @@ export default function NavAdmin(props) {
       console.log("SIII HAY TOKEN");
       
       const jwt_Token_decoded = jwtDecode(session);
-      console.log("JWT:"+JSON.stringify(jwt_Token_decoded));
       console.log(jwt_Token_decoded.exp);
       console.log(Date.now());
       if (jwt_Token_decoded.exp * 1000 < Date.now()) {

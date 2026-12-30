@@ -69,7 +69,6 @@ export default function LoginForm(props) {
     
         postLogin(formData)
         .then((response) => {
-            console.log(response.token);
             sessionStorage.setItem("token", response.token);
             sessionStorage.setItem("username", email);
             navigate('/rcpanel');
