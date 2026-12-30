@@ -11,6 +11,29 @@ const foreignPost = (fullPath, formData )=>
         .then(req => req.data);
 
 
+// Llamadas del panel de administración: envían el token que entregó el login.
+const adminHeaders = () => ({'X-Admin-Token': sessionStorage.getItem("token") || ""});
+
+const handleExpiredSession = (error) => {
+    if (error.response && error.response.status === 401) {
+        // Sin token, NavAdmin redirige al login en la próxima pantalla.
+        sessionStorage.removeItem("token");
+        window.alert("Tu sesión de administrador venció. Volvé a ingresar para continuar.");
+    }
+    throw error;
+};
+
+const adminRequest = (fullPath, params) => axios
+    .get(fullPath, {params: params, headers: adminHeaders()})
+    .then(req => req.data)
+    .catch(handleExpiredSession);
+
+const adminPost = (fullPath, formData) => axios
+    .post(fullPath, formData, {headers: adminHeaders()})
+    .then(req => req.data)
+    .catch(handleExpiredSession);
+
+
 export const postOneQSO = (params) => foreignRequest('get', 'https://lu4dq.qrits.com.ar/api/uploadQSO.php',params,{'Content-Type':'Content-Type: text/html'});
 export const demoCreator = (params) => foreignRequest('get', 'https://lu4dq.qrits.com.ar/api/demoCreator.php',params,{'Content-Type':'Content-Type: text/html','Control-Allow-Origin':'*'});
 export const getQsl = (params) => foreignRequest('get', 'https://lu4dq.qrits.com.ar/api/qslCreator.php',params,{'Content-Type':'Content-Type: text/html','Control-Allow-Origin':'*'});
@@ -23,7 +46,10 @@ export const getActivityStations = (params) => foreignRequest('get','https://lu4
 
 export const postFile = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/postFile.php',form);
 export const getName = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getNames.php',params,{'Content-Type':'Content-Type: application/json'});
+// Registro público: solo da de alta estaciones nuevas.
 export const putName = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/putName.php',form);
+// Panel: modifica una estación existente.
+export const updateStation = (form) => adminPost('https://lu4dq.qrits.com.ar/api/putName.php', form);
 
 export const putProfile = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/putProfile.php',form);
 
@@ -46,21 +72,21 @@ export const getEnabledActivities = () => foreignRequest('get','https://lu4dq.qr
 export const getQsoCheck = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getQsoCheck.php',params,{'Content-Type':'Content-Type: application/json'});
 export const getBand = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getBandsNew.php',params,{'Content-Type':'Content-Type: application/json'});
 
-export const setActivity = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/setActivity.php',form);
+export const setActivity = (form) => adminPost('https://lu4dq.qrits.com.ar/api/setActivity.php', form);
 export const setPreActivity = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/setPreActivity.php',form);
-export const updateActivity = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/updateActivity.php',form);
-export const setStatus = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/setEnabled.php',params,{'Content-Type':'Content-Type: application/json'});
+export const updateActivity = (form) => adminPost('https://lu4dq.qrits.com.ar/api/updateActivity.php', form);
+export const setStatus = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/setEnabled.php', params);
 
 export const getDocuments = () => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getDocuments.php',null,{'Content-Type':'Content-Type: application/json'});
-export const postDocument = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/postDocument.php',form);
-export const putDocument = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/putDocument.php',form);
+export const postDocument = (form) => adminPost('https://lu4dq.qrits.com.ar/api/postDocument.php', form);
+export const putDocument = (form) => adminPost('https://lu4dq.qrits.com.ar/api/putDocument.php', form);
 export const getDocumentById = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getDocumentById.php',params,{'Content-Type':'Content-Type: application/json'});
 
-export const addNewStation = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/core/addNewStationToActivity.php',params,{'Content-Type':'Content-Type: application/json'});
-export const removeStation = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/core/removeStationToActivity.php',params,{'Content-Type':'Content-Type: application/json'});
+export const addNewStation = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/core/addNewStationToActivity.php', params);
+export const removeStation = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/core/removeStationToActivity.php', params);
 
-export const addDocumentWithRange = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/core/addDocumentToActivity.php',params,{'Content-Type':'Content-Type: application/json'});
-export const removeDocumentWithRange = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/core/removeDocumentToActivity.php',params,{'Content-Type':'Content-Type: application/json'});
+export const addDocumentWithRange = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/core/addDocumentToActivity.php', params);
+export const removeDocumentWithRange = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/core/removeDocumentToActivity.php', params);
 
 export const postStatistics = (params) => foreignRequest('get', 'https://lu4dq.qrits.com.ar/api/preQsoStatistics.php',params,{'Content-Type':'Content-Type: text/html'});
 
@@ -68,15 +94,15 @@ export const postLogin = (body) => foreignPost("https://lu4dq.qrits.com.ar/api/a
 
 export const postAutoLogin = (body) => foreignPost("https://lu4dq.qrits.com.ar/api/autoLogin.php", body);
 
-export const getStations = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getStationDetails.php',params,{'Content-Type':'Content-Type: application/json'});
-export const getContestStations = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getContestStations.php',params,{'Content-Type':'Content-Type: application/json'});
+export const getStations = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/getStationDetails.php', params);
+export const getContestStations = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/getContestStations.php', params);
 
-export const addMode = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/core/addModeToActivity.php',params,{'Content-Type':'Content-Type: application/json'});
-export const removeMode = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/core/removeModeFromActivity.php',params,{'Content-Type':'Content-Type: application/json'});
+export const addMode = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/core/addModeToActivity.php', params);
+export const removeMode = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/core/removeModeFromActivity.php', params);
 export const getActivityModes = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/getActivityModes.php',params,{'Content-Type':'Content-Type: application/json'});
 
 export const putRecoveryOnQueue = (body) => foreignPost("https://lu4dq.qrits.com.ar/api/putStationToRecovery.php", body);
-export const putRecoveryOnQueueWithGet = (params) => foreignRequest('get','https://lu4dq.qrits.com.ar/api/putStationToRecoveryAdmin.php',params,{'Content-Type':'Content-Type: application/json'});
+export const putRecoveryOnQueueWithGet = (params) => adminRequest('https://lu4dq.qrits.com.ar/api/putStationToRecoveryAdmin.php', params);
 
 export const putAnnouncement = (form) => foreignPost('https://lu4dq.qrits.com.ar/api/putAnnouncement.php',form);
 

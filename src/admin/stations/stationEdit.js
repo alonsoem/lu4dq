@@ -3,7 +3,7 @@ import {useState,useEffect} from 'react';
 import {Form, Row} from "react-bootstrap";
 
 import { ToastContainer, toast } from 'react-toastify';
-import { getStations,putName} from "../../api/api";
+import { getStations,updateStation} from "../../api/api";
 
 import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
 
@@ -150,7 +150,7 @@ const submit = () =>{
  
     
  
-     putName(formData)       
+     updateStation(formData)       
          .then((response) => {
              navigateToAdmin();
          })
